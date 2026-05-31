@@ -1,0 +1,10 @@
+gymnasium
+numpy
+matplotlib
+pyyaml
+jinja2
+python-dotenv
+openai
+torch
+google-genai
+google-generativeai

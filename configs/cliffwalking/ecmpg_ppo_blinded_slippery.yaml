@@ -1,0 +1,37 @@
+task: ecmpg_ppo_blinded
+gym_env_name: CliffWalking-v1
+gym_env_kwargs:
+  is_slippery: true          # non-default for CliffWalking (default is false)
+logdir: logs/ecmpg_ppo_blinded_cliffwalking_slippery
+
+num_updates: 400
+episodes_per_update: 32
+max_steps: 200
+gamma: 0.99
+
+gae_lambda: 0.95
+clip_epsilon: 0.2
+ppo_epochs: 4
+minibatch_size: 64
+vf_coef: 0.5
+
+# Slightly higher entropy – slippery dynamics make cliff avoidance harder
+entropy_coef: 0.03
+entropy_coef_final: 0.005
+aux_scale: 0.1
+aux_scale_final: 0.01
+intrinsic_beta: 0.15
+epsilon_rollout: 0.07
+epsilon_rollout_final: 0.01
+min_exploration_lambda: 0.3
+
+llm_interval: 20
+llm_model_name: deepseek-chat
+lambda_mode: llm
+use_llm: true
+fallback_on_llm_error: true
+
+lr: 0.0003
+hidden_dim: 64
+blinder_seed: 42
+reward_binning: true

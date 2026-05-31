@@ -1,0 +1,45 @@
+task: ecmpg_ppo_blinded
+gym_env_name: CliffWalking-v1
+logdir: logs/ecmpg_ppo_blinded_cliffwalking
+
+# Training schedule
+num_updates: 400
+episodes_per_update: 32
+max_steps: 200
+gamma: 0.99
+
+# PPO / GAE
+gae_lambda: 0.95
+clip_epsilon: 0.2
+ppo_epochs: 4
+minibatch_size: 64
+vf_coef: 0.5
+
+# Entropy annealing: 0.02 → 0.005 over training
+entropy_coef: 0.02
+entropy_coef_final: 0.005
+
+# Aux scale annealing: 0.1 → 0.01 over training
+aux_scale: 0.1
+aux_scale_final: 0.01
+
+# Exploration
+intrinsic_beta: 0.1          # count-based intrinsic: beta / sqrt(count+1)
+epsilon_rollout: 0.05        # epsilon-greedy during rollout
+epsilon_rollout_final: 0.01  # anneals linearly to this
+
+# LLM module weighting
+llm_interval: 20
+llm_model_name: deepseek-chat   # set DEEPSEEK_API_KEY in .env
+lambda_mode: llm                # llm | fixed | random | heuristic
+min_exploration_lambda: 0.3    # floor on exploration lambda
+use_llm: true
+fallback_on_llm_error: true
+
+# Policy network
+lr: 0.0003
+hidden_dim: 64
+
+# Blinder
+blinder_seed: 42
+reward_binning: true

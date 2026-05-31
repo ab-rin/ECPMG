@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: gym_maze
+Version: 0.4
+Home-page: https://github.com/tuzzer/gym-maze
+Author: Matthew T.K. Chan
+License: MIT
+Requires-Dist: gymnasium
+Requires-Dist: pygame
+Requires-Dist: numpy
+Dynamic: author
+Dynamic: home-page
+Dynamic: license
+Dynamic: requires-dist

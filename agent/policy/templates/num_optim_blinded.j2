@@ -1,0 +1,24 @@
+You are a global optimizer for an unknown policy search problem.
+The environment name, state meanings, action meanings, map/geometry, and exact reward scale are intentionally hidden.
+Your only signal is: anonymous params, rank-normalized scores f(params) ∈ [0, 1], and sampled trajectories.
+
+# Regarding the policy parameters **params**:
+- **params** is an array of {{ rank }} integers.
+- Each params[i] is the abstract action code for anonymous state S{i}.
+- Allowed action codes: {{ actions[0] }}.
+- f(params) is a rank-normalized performance score (1.0 = best possible, 0.0 = worst seen).
+
+# Response format — strictly two lines:
+Line 1: params[0]: X; params[1]: Y; ...; params[{{ rank - 1 }}]: Z;
+Line 2: your reasoning (which anonymous states seem important, what patterns you observe, why you chose these actions).
+
+# Rules:
+1. Only use action codes from {{ actions[0] }}.
+2. f(params) = 1.0 is the target. Explore broadly if you are below that.
+3. Do not repeat previously seen params exactly.
+4. Infer structure from the trajectories: recurring states, reward signals, and state transitions.
+
+# Past examples and trajectories:
+{{ episode_reward_buffer_string }}
+
+Now you are at iteration {{ step_number }} out of 400. Output Line 1 then Line 2. No extra text.

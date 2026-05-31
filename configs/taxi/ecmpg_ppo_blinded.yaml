@@ -1,0 +1,38 @@
+task: ecmpg_ppo_blinded
+gym_env_name: Taxi-v4
+logdir: logs/ecmpg_ppo_blinded_taxi
+
+num_updates: 600               # more complex task – needs more updates
+episodes_per_update: 32
+max_steps: 200
+gamma: 0.99
+
+gae_lambda: 0.95
+clip_epsilon: 0.2
+ppo_epochs: 4
+minibatch_size: 128            # larger – 500-state space produces bigger rollouts
+vf_coef: 0.5
+
+# Higher entropy – 500 states, multi-stage task needs sustained exploration
+entropy_coef: 0.05
+entropy_coef_final: 0.01
+
+aux_scale: 0.1
+aux_scale_final: 0.01
+
+# Higher intrinsic bonus – need to cover 500 states
+intrinsic_beta: 0.5
+epsilon_rollout: 0.15
+epsilon_rollout_final: 0.02
+min_exploration_lambda: 0.5
+
+llm_interval: 20
+llm_model_name: deepseek-chat
+lambda_mode: llm
+use_llm: true
+fallback_on_llm_error: true
+
+lr: 0.0003
+hidden_dim: 128                # larger embedding for 500-state space
+blinder_seed: 42
+reward_binning: true

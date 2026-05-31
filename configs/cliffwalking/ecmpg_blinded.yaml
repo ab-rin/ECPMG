@@ -1,0 +1,18 @@
+task: ecmpg_blinded
+gym_env_name: CliffWalking-v1
+logdir: logs/ecmpg_blinded_cliffwalking
+num_updates: 400
+episodes_per_update: 32          # was 8 – more episodes = lower gradient variance
+max_steps: 200
+gamma: 0.99
+lr: 0.003
+hidden_dim: 64
+aux_scale: 0.1
+aux_scale_final: 0.01            # aux loss anneals toward this over training
+llm_interval: 20
+llm_model_name: deepseek-chat    # set DEEPSEEK_API_KEY in .env
+blinder_seed: 42
+reward_binning: true
+use_llm: true
+fallback_on_llm_error: true
+lambda_mode: llm                 # llm | fixed | random | heuristic
