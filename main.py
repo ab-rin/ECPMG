@@ -7,6 +7,7 @@ from runner import llm_num_optim_semantics_runner
 from runner import llm_num_optim_blinded_runner
 from runner import ecmpg_runner
 from runner import ecmpg_ppo_runner
+from runner import ecmpg_ppo_prior_runner
 import gym_maze
 import gym_navigation
 from envs import nim, pong
@@ -37,6 +38,8 @@ def main():
         ecmpg_runner.run_training_loop(**config)
     elif config["task"] == "ecmpg_ppo_blinded":
         ecmpg_ppo_runner.run_training_loop(**config)
+    elif config["task"] == "ecmpg_ppo_prior_blinded":
+        ecmpg_ppo_prior_runner.run_training_loop(**config)
     else:
         raise ValueError(f"Task {config['task']} not recognized.")
 

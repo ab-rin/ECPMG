@@ -86,10 +86,27 @@ class TabularProPSBlinder:
     def action_code(self, real_action):
         return self.real_action_key_to_public[self._key(real_action)]
 
+    def real_state_from_token(self, state_token: str):
+        """
+        Decode an anonymous token like S17 back to the real state index.
+        This is only used by the learner after the LLM response is parsed; the
+        prompt still sees anonymous tokens only.
+        """
+        if not isinstance(state_token, str) or not state_token.startswith("S"):
+            raise ValueError(f"Invalid anonymous state token: {state_token}")
+        public_id = int(state_token[1:])
+        return self.public_to_real_state_index[public_id]
+
+    def real_action_from_code(self, action_code):
+        public_id = int(round(float(action_code)))
+        public_id = max(0, min(public_id, len(self.actions) - 1))
+        return self.public_to_real_action_value[public_id]
+
     def reward_bin(self, reward, all_rewards):
         """
         Hide exact reward scale.
-        This prevents obvious leakage like CliffWalking's -100 reward.
+        This prevents obvious leakage like CliffWalking's -100 reward while
+        preserving rare catastrophic outcomes when most steps share one reward.
         """
         if not self.reward_binning:
             return str(float(reward))
@@ -102,6 +119,18 @@ class TabularProPSBlinder:
             return "high"
 
         rewards = np.asarray(all_rewards, dtype=float)
+        unique = np.unique(np.round(rewards, 8))
+
+        if len(unique) <= 4:
+            idx = int(np.where(unique == round(float(reward), 8))[0][0])
+            if len(unique) == 1:
+                return "medium"
+            if len(unique) == 2:
+                return ["very_low", "medium"][idx]
+            if len(unique) == 3:
+                return ["very_low", "medium", "high"][idx]
+            return ["very_low", "low", "medium", "high"][idx]
+
         q10 = np.quantile(rewards, 0.10)
         q40 = np.quantile(rewards, 0.40)
         q70 = np.quantile(rewards, 0.70)

@@ -3,4 +3,8 @@
 __pycache__/
 *.pyc
 logs/
+outputs/
+logs_*.txt
+*.log
+.DS_Store
 .ipynb_checkpoints/

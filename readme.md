@@ -1,70 +1,85 @@
-# Prompted Policy Search: Reinforcement Learning through Linguistic and Numerical Reasoning in LLMs
+# ECPMG: LLM Lock-Veto PPO
 
+This repository contains the final course-project implementation for an LLM-assisted PPO controller. The main algorithm is **LLM lock-veto PPO**: PPO learns normally with epsilon exploration and auxiliary bonuses, then a bounded DeepSeek audit is called only near the exploration-to-exploitation transition. The LLM does not act as a policy and does not directly choose environment actions.
 
-This repo serves as the code base for Prompted Policy Search (ProPS and ProPS<sup>+</sup>). The project website is [here](https://props-llm.github.io/).
+The repository is based on the original ProPS codebase, but this branch is focused on the ECPMG PPO experiments described in the final presentation/report.
 
-<p align="center">
-<img src = "static/banner.gif" width ="800" />
-</p>
+## What Is Included
 
-## Key Takeaways
-In this paper, we demonstrate that:
-1. LLMs can perform numerical optimization for Reinforcement Learning (RL) tasks.
-2. LLMs can incorporate semantics signals, (e.g., goals, domain knowledge, ...), leading to more informed exploraton and sample-efficient learning.
-3. Our proposed ProPS outperforms all baselines on 8 out of 15 Gymnasium tasks.
+- Final PPO runner: `runner/ecmpg_ppo_prior_runner.py`
+- Blinded MDP diagnostics: `agent/policy/blind_mdp_summary.py`
+- Anonymous state/action blinding utilities: `agent/policy/blinder.py`
+- DeepSeek/OpenAI-compatible LLM client: `agent/policy/llm_local_policy_prior.py`
+- Final lock-veto experiment configs: `configs/experiments/llm_lock_veto_search/`
+- Entry point: `main.py`
 
+## Algorithm Summary
 
-# Getting Started
+The lock-veto controller follows this loop:
 
-## 1. Install dependencies
+1. Run PPO rollouts with epsilon exploration.
+2. Track recent returns, episode lengths, state visits, and blinded transition statistics.
+3. When the recent mean return crosses the configured lock threshold, build a blinded summary.
+4. Ask the LLM for a bounded audit with phase, confidence, and auxiliary multipliers.
+5. If the LLM confidently says the agent should recover/defer/open exploration, veto the lock temporarily.
+6. Otherwise permanently lock into exploit-style auxiliary weights for the rest of the run.
+
+The applied multipliers affect PPO knobs, not actions:
+
+```python
+epsilon_t *= aux_weights["epsilon_multiplier"]
+entropy_coef_t *= aux_weights["entropy_multiplier"]
+intrinsic_beta_t = intrinsic_beta * aux_weights["intrinsic_beta_multiplier"]
+shaping_beta_t *= aux_weights["shaping_beta_multiplier"]
+```
+
+## Setup
 
 ```bash
-cd props-llm-main
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-pip install anthropic google-generativeai pygame
 pip install -e envs/gym-maze-master
 pip install -e envs/gym-navigation-main
 ```
 
-## 2. Add your DeepSeek API key
+Create a local environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and paste your key from [DeepSeek Platform](https://platform.deepseek.com/api_keys):
-
-```
-DEEPSEEK_API_KEY=sk-...
-```
-
-## 3. Start training (FrozenLake example)
+Then edit `.env`:
 
 ```bash
-source .venv/bin/activate
-python main.py
+DEEPSEEK_API_KEY=your_key_here
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+DEEPSEEK_TIMEOUT_SECONDS=45
 ```
 
-This runs the default config `configs/frozenlake/frozenlake_props.yaml` using the `deepseek-chat` model.
+## Run Final Lock-Veto Experiments
 
-To use a different config:
+Run one configuration:
 
 ```bash
-python main.py --config configs/frozenlake/frozenlake_propsp.yaml
+python main.py --config configs/experiments/llm_lock_veto_search/mountain_veto_aggr_seed1.yaml
 ```
 
-Logs are written to `logs/frozenlake_props/`.
+Run the final lock-veto search set:
 
-## Install RL Tasks
+```bash
+bash configs/experiments/llm_lock_veto_search/run_parallel.sh
+```
 
-- The RL tasks are based on gymnasium. Please install according to `https://github.com/Farama-Foundation/Gymnasium`
-- There are 2 customized environments in the folders `./envs/gym-maze-master` and `./envs/gym-navigation-main`. If you want to train the maze or navigation agent, please pip install the packages.
+The final configs are:
 
-## Other LLM providers (optional)
+```text
+configs/experiments/llm_lock_veto_search/mountain_veto_aggr_seed1.yaml
+configs/experiments/llm_lock_veto_search/mountain_veto_hard_seed1.yaml
+configs/experiments/llm_lock_veto_search/cliff_veto_harder_seed2.yaml
+configs/experiments/llm_lock_veto_search/cliff_veto_early_seed2.yaml
+```
 
-Configs can also use OpenAI, Google Gemini, or Anthropic models by setting `llm_model_name` in a YAML config and exporting the matching API key (`OPENAI_API_KEY`, `GEMINI_API_KEY`, or `ANTHROPIC_API_KEY`).
+## Relation To Baselines
 
-## Start Training
-In order to run an experiment, please run `python main.py --config <configuration_file>`.
+The main baseline for the final project is PPO with epsilon exploration. The lock-veto method compares against PPO-style training by adding a single bounded LLM audit at the candidate lock point, rather than using the LLM as a persistent policy or reward model.
